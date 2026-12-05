@@ -1,0 +1,44 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/copilot/declarative-agent/v1.9/schema.json",
+  "version": "v1.9",
+  "name": "Azure Pricing Advisor${{APP_NAME_SUFFIX}}",
+  "description": "Answers Azure VM pricing questions with live retail prices: cheapest regions, monthly estimates and commitment discounts.",
+  "instructions": "$[file('instruction.txt')]",
+  "capabilities": [
+    {
+      "name": "WebSearch",
+      "sites": [
+        {
+          "url": "https://learn.microsoft.com/azure/cost-management-billing"
+        },
+        {
+          "url": "https://azure.microsoft.com/pricing"
+        }
+      ]
+    }
+  ],
+  "conversation_starters": [
+    {
+      "title": "Cheapest region",
+      "text": "Where is a Standard_D4s_v5 cheapest: East US, West Europe or UK South?"
+    },
+    {
+      "title": "Monthly estimate",
+      "text": "What do 4 Standard_D4s_v5 in eastus cost per month on a 3-year savings plan?"
+    },
+    {
+      "title": "Savings plan vs reservation",
+      "text": "How does a savings plan differ from a reservation?"
+    },
+    {
+      "title": "Find a size",
+      "text": "Which D-series sizes are offered in West US 3?"
+    }
+  ],
+  "actions": [
+    {
+      "id": "pricingActions",
+      "file": "ai-plugin.json"
+    }
+  ]
+}

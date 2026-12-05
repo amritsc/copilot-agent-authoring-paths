@@ -1,0 +1,354 @@
+{
+  "tools": [
+    {
+      "name": "search_prices",
+      "title": "Search Azure prices",
+      "description": "Raw price rows for a service, SKU and/or region. Needs at least one of service_name or arm_sku_name. Use when the other tools are too specific, e.g. storage or database meters.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "service_name": {
+            "anyOf": [
+              {
+                "description": "Service name with exact casing, e.g. 'Virtual Machines', 'Storage', 'Azure Cosmos DB'.",
+                "maxLength": 80,
+                "minLength": 2,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Service Name"
+          },
+          "arm_sku_name": {
+            "anyOf": [
+              {
+                "description": "Exact ARM SKU name, e.g. 'Standard_D2s_v5'. Use list_skus to discover names.",
+                "maxLength": 64,
+                "minLength": 2,
+                "pattern": "^[A-Za-z0-9_.\\-]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Arm Sku Name"
+          },
+          "region": {
+            "anyOf": [
+              {
+                "description": "Azure region. ARM names like 'eastus' are preferred; 'East US' is normalized.",
+                "maxLength": 40,
+                "minLength": 2,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Region"
+          },
+          "price_type": {
+            "anyOf": [
+              {
+                "enum": [
+                  "Consumption",
+                  "Reservation",
+                  "DevTestConsumption"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Price Type"
+          },
+          "currency": {
+            "default": "USD",
+            "enum": [
+              "USD",
+              "AUD",
+              "BRL",
+              "CAD",
+              "CHF",
+              "CNY",
+              "DKK",
+              "EUR",
+              "GBP",
+              "INR",
+              "JPY",
+              "KRW",
+              "NOK",
+              "NZD",
+              "SEK",
+              "TWD"
+            ],
+            "title": "Currency",
+            "type": "string"
+          },
+          "limit": {
+            "default": 25,
+            "maximum": 100,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          }
+        },
+        "title": "search_pricesArguments"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "list_skus",
+      "title": "List SKUs",
+      "description": "Distinct SKUs offered for a service in a region, to find exact names before pricing.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "service_name": {
+            "description": "Service name with exact casing, e.g. 'Virtual Machines', 'Storage', 'Azure Cosmos DB'.",
+            "maxLength": 80,
+            "minLength": 2,
+            "title": "Service Name",
+            "type": "string"
+          },
+          "region": {
+            "description": "Azure region. ARM names like 'eastus' are preferred; 'East US' is normalized.",
+            "maxLength": 40,
+            "minLength": 2,
+            "title": "Region",
+            "type": "string"
+          },
+          "name_contains": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Case-insensitive substring, e.g. 'D2s' or 'E-series'",
+            "title": "Name Contains"
+          },
+          "limit": {
+            "default": 50,
+            "maximum": 200,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "service_name",
+          "region"
+        ],
+        "title": "list_skusArguments"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "compare_regions",
+      "title": "Compare regions",
+      "description": "Pay-as-you-go hourly and monthly price of one VM size across regions, cheapest first.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "arm_sku_name": {
+            "description": "Exact ARM SKU name, e.g. 'Standard_D2s_v5'. Use list_skus to discover names.",
+            "maxLength": 64,
+            "minLength": 2,
+            "pattern": "^[A-Za-z0-9_.\\-]+$",
+            "title": "Arm Sku Name",
+            "type": "string"
+          },
+          "regions": {
+            "items": {
+              "description": "Azure region. ARM names like 'eastus' are preferred; 'East US' is normalized.",
+              "maxLength": 40,
+              "minLength": 2,
+              "type": "string"
+            },
+            "maxItems": 15,
+            "minItems": 2,
+            "title": "Regions",
+            "type": "array"
+          },
+          "os": {
+            "default": "linux",
+            "enum": [
+              "linux",
+              "windows"
+            ],
+            "title": "Os",
+            "type": "string"
+          },
+          "currency": {
+            "default": "USD",
+            "enum": [
+              "USD",
+              "AUD",
+              "BRL",
+              "CAD",
+              "CHF",
+              "CNY",
+              "DKK",
+              "EUR",
+              "GBP",
+              "INR",
+              "JPY",
+              "KRW",
+              "NOK",
+              "NZD",
+              "SEK",
+              "TWD"
+            ],
+            "title": "Currency",
+            "type": "string"
+          }
+        },
+        "required": [
+          "arm_sku_name",
+          "regions"
+        ],
+        "title": "compare_regionsArguments"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "estimate_monthly_cost",
+      "title": "Estimate monthly VM cost",
+      "description": "Monthly cost of a set of virtual machines under one pricing model. Compute only: excludes disks, bandwidth and licenses beyond the Windows VM rate.",
+      "inputSchema": {
+        "type": "object",
+        "$defs": {
+          "LineItem": {
+            "properties": {
+              "arm_sku_name": {
+                "description": "Exact ARM SKU name, e.g. 'Standard_D2s_v5'. Use list_skus to discover names.",
+                "maxLength": 64,
+                "minLength": 2,
+                "pattern": "^[A-Za-z0-9_.\\-]+$",
+                "title": "Arm Sku Name",
+                "type": "string"
+              },
+              "region": {
+                "description": "Azure region. ARM names like 'eastus' are preferred; 'East US' is normalized.",
+                "maxLength": 40,
+                "minLength": 2,
+                "title": "Region",
+                "type": "string"
+              },
+              "quantity": {
+                "default": 1,
+                "maximum": 1000,
+                "minimum": 1,
+                "title": "Quantity",
+                "type": "integer"
+              },
+              "hours_per_month": {
+                "default": 730,
+                "description": "730 = always on",
+                "exclusiveMinimum": 0,
+                "maximum": 744,
+                "title": "Hours Per Month",
+                "type": "number"
+              },
+              "os": {
+                "default": "linux",
+                "enum": [
+                  "linux",
+                  "windows"
+                ],
+                "title": "Os",
+                "type": "string"
+              }
+            },
+            "required": [
+              "arm_sku_name",
+              "region"
+            ],
+            "title": "LineItem",
+            "type": "object"
+          }
+        },
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/$defs/LineItem"
+            },
+            "maxItems": 25,
+            "minItems": 1,
+            "title": "Items",
+            "type": "array"
+          },
+          "pricing": {
+            "default": "payg",
+            "enum": [
+              "payg",
+              "savings_plan_1y",
+              "savings_plan_3y",
+              "reservation_1y",
+              "reservation_3y"
+            ],
+            "title": "Pricing",
+            "type": "string"
+          },
+          "currency": {
+            "default": "USD",
+            "enum": [
+              "USD",
+              "AUD",
+              "BRL",
+              "CAD",
+              "CHF",
+              "CNY",
+              "DKK",
+              "EUR",
+              "GBP",
+              "INR",
+              "JPY",
+              "KRW",
+              "NOK",
+              "NZD",
+              "SEK",
+              "TWD"
+            ],
+            "title": "Currency",
+            "type": "string"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "estimate_monthly_costArguments"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    }
+  ]
+}

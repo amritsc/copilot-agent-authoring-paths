@@ -1,0 +1,48 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/copilot/plugin/v2.4/schema.json",
+  "schema_version": "v2.4",
+  "name_for_human": "Azure Pricing",
+  "namespace": "azurepricing",
+  "description_for_human": "Public Azure retail prices: region comparisons and monthly VM estimates.",
+  "description_for_model": "Look up public Azure retail list prices. Use for questions about what Azure virtual machines or other meters cost, which region is cheapest, or what a set of VMs costs per month under pay-as-you-go, savings plans or reservations.",
+  "contact_email": "amritsc@users.noreply.github.com",
+  "privacy_policy_url": "https://github.com/amritsc/copilot-agent-authoring-paths/blob/main/PRIVACY.md",
+  "functions": [
+    {
+      "name": "search_prices",
+      "description": "Raw price rows for a service, SKU and/or region. Needs at least one of service_name or arm_sku_name. Use when the other tools are too specific, e.g. storage or database meters."
+    },
+    {
+      "name": "list_skus",
+      "description": "Distinct SKUs offered for a service in a region, to find exact names before pricing."
+    },
+    {
+      "name": "compare_regions",
+      "description": "Pay-as-you-go hourly and monthly price of one VM size across regions, cheapest first."
+    },
+    {
+      "name": "estimate_monthly_cost",
+      "description": "Monthly cost of a set of virtual machines under one pricing model. Compute only: excludes disks, bandwidth and licenses beyond the Windows VM rate."
+    }
+  ],
+  "runtimes": [
+    {
+      "type": "RemoteMCPServer",
+      "auth": {
+        "type": "None"
+      },
+      "spec": {
+        "url": "${{MCP_SERVER_URL}}",
+        "mcp_tool_description": {
+          "file": "mcp-tools.json"
+        }
+      },
+      "run_for_functions": [
+        "search_prices",
+        "list_skus",
+        "compare_regions",
+        "estimate_monthly_cost"
+      ]
+    }
+  ]
+}
