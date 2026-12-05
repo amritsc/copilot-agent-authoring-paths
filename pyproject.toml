@@ -18,7 +18,7 @@ dependencies = [
 agentpkg = "agentpkg.__main__:main"
 
 [tool.uv.sources]
-azure-pricing-mcp = { git = "https://github.com/amritsc/mcp-azure-pricing-server", tag = "v0.1.0" }
+azure-pricing-mcp = { git = "https://github.com/amritsc/mcp-azure-pricing-server", rev = "04ad4027c7181c2e5494c0083f3dad519aa43bad" }
 
 [dependency-groups]
 dev = [
