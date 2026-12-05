@@ -1,0 +1,207 @@
+openapi: 3.0.3
+info:
+  title: Azure Pricing API
+  version: 1.0.0
+  description: >-
+    REST facade over mcp-azure-pricing-server. Public Azure retail list prices for virtual machines.
+    Implemented in src/pricing_api; tests check that the implementation matches this document.
+servers:
+  - url: ${{API_BASE_URL}}
+paths:
+  /compare-regions:
+    get:
+      operationId: compareRegions
+      summary: Compare one VM size's pay-as-you-go price across regions
+      description: Returns regions cheapest first, with the percentage above the cheapest region.
+      parameters:
+        - name: arm_sku_name
+          in: query
+          required: true
+          description: Exact ARM SKU name, for example Standard_D4s_v5.
+          schema:
+            type: string
+            pattern: '^[A-Za-z0-9_.\-]+$'
+            maxLength: 64
+        - name: regions
+          in: query
+          required: true
+          description: Comma-separated ARM region names, 2 to 15 of them, for example eastus,westeurope.
+          schema:
+            type: string
+        - name: os
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [linux, windows]
+            default: linux
+        - name: currency
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/Currency'
+      responses:
+        '200':
+          description: Prices per region
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegionComparison'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '502':
+          $ref: '#/components/responses/Upstream'
+  /estimate:
+    post:
+      operationId: estimateMonthlyCost
+      summary: Estimate the monthly cost of a set of virtual machines
+      description: Compute only. Lines that can't be priced are returned as warnings, not zeros.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EstimateRequest'
+      responses:
+        '200':
+          description: Line items, total and warnings
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Estimate'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '502':
+          $ref: '#/components/responses/Upstream'
+components:
+  responses:
+    BadRequest:
+      description: The input was invalid; the message says how to fix it.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Upstream:
+      description: The public Azure pricing API didn't respond.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    Currency:
+      type: string
+      enum: [USD, AUD, BRL, CAD, CHF, CNY, DKK, EUR, GBP, INR, JPY, KRW, NOK, NZD, SEK, TWD]
+      default: USD
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+    RegionPrice:
+      type: object
+      required: [region, hourly, monthly, vs_cheapest_pct]
+      properties:
+        region:
+          type: string
+        hourly:
+          type: number
+        monthly:
+          type: number
+          description: Hourly price times 730 hours.
+        vs_cheapest_pct:
+          type: number
+          description: Percent above the cheapest region in the response.
+    RegionComparison:
+      type: object
+      required: [arm_sku_name, os, currency, results, unavailable]
+      properties:
+        arm_sku_name:
+          type: string
+        os:
+          type: string
+        currency:
+          type: string
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/RegionPrice'
+        unavailable:
+          type: array
+          description: Regions with no pay-as-you-go price for this size.
+          items:
+            type: string
+    LineItem:
+      type: object
+      required: [arm_sku_name, region]
+      properties:
+        arm_sku_name:
+          type: string
+        region:
+          type: string
+        quantity:
+          type: integer
+          minimum: 1
+          maximum: 1000
+          default: 1
+        hours_per_month:
+          type: number
+          minimum: 1
+          maximum: 744
+          default: 730
+        os:
+          type: string
+          enum: [linux, windows]
+          default: linux
+    EstimateRequest:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          minItems: 1
+          maxItems: 25
+          items:
+            $ref: '#/components/schemas/LineItem'
+        pricing:
+          type: string
+          enum: [payg, savings_plan_1y, savings_plan_3y, reservation_1y, reservation_3y]
+          default: payg
+        currency:
+          $ref: '#/components/schemas/Currency'
+    CostLine:
+      type: object
+      required: [arm_sku_name, region, quantity, hours_per_month, hourly, basis, monthly]
+      properties:
+        arm_sku_name:
+          type: string
+        region:
+          type: string
+        quantity:
+          type: integer
+        hours_per_month:
+          type: number
+        hourly:
+          type: number
+        basis:
+          type: string
+        monthly:
+          type: number
+    Estimate:
+      type: object
+      required: [pricing, currency, lines, monthly_total, warnings]
+      properties:
+        pricing:
+          type: string
+        currency:
+          type: string
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/CostLine'
+        monthly_total:
+          type: number
+        warnings:
+          type: array
+          items:
+            type: string

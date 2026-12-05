@@ -1,0 +1,30 @@
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "type": "AdaptiveCard",
+  "version": "1.5",
+  "body": [
+    {
+      "type": "TextBlock",
+      "text": "${region}",
+      "weight": "Bolder",
+      "size": "Medium"
+    },
+    {
+      "type": "FactSet",
+      "facts": [
+        {
+          "title": "Hourly",
+          "value": "${formatNumber(hourly, 4)}"
+        },
+        {
+          "title": "Monthly (730 h)",
+          "value": "${formatNumber(monthly, 2)}"
+        },
+        {
+          "title": "vs cheapest",
+          "value": "+${vs_cheapest_pct}%"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.31/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.31",
+  "version": "1.0.0",
+  "id": "${{APP_ID}}",
+  "developer": {
+    "name": "Amrit Chauhan",
+    "websiteUrl": "https://amritsc.github.io",
+    "privacyUrl": "https://github.com/amritsc/copilot-agent-authoring-paths/blob/main/PRIVACY.md",
+    "termsOfUseUrl": "https://github.com/amritsc/copilot-agent-authoring-paths/blob/main/LICENSE"
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "name": {
+    "short": "Azure Pricing Advisor${{APP_NAME_SUFFIX}}",
+    "full": "Azure Pricing Advisor"
+  },
+  "description": {
+    "short": "Azure VM pricing answers from public retail prices (REST API).",
+    "full": "Compares Azure VM prices across regions and estimates monthly cost. Calls a small REST API described by an OpenAPI document, the classic API plugin route."
+  },
+  "accentColor": "#0063B1",
+  "copilotAgents": {
+    "declarativeAgents": [
+      {
+        "id": "pricingAdvisor",
+        "file": "declarativeAgent.json"
+      }
+    ]
+  },
+  "permissions": [
+    "identity"
+  ],
+  "validDomains": []
+}

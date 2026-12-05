@@ -1,0 +1,55 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/copilot/plugin/v2.4/schema.json",
+  "schema_version": "v2.4",
+  "name_for_human": "Azure Pricing",
+  "namespace": "azurepricingapi",
+  "description_for_human": "Public Azure retail prices: region comparisons and monthly VM estimates.",
+  "description_for_model": "Look up public Azure retail list prices for virtual machines: compare one VM size across regions, or estimate the monthly cost of a set of VMs.",
+  "contact_email": "amritsc@users.noreply.github.com",
+  "privacy_policy_url": "https://github.com/amritsc/copilot-agent-authoring-paths/blob/main/PRIVACY.md",
+  "functions": [
+    {
+      "name": "compareRegions",
+      "description": "Pay-as-you-go price of one VM size across 2-15 regions, cheapest first.",
+      "capabilities": {
+        "response_semantics": {
+          "data_path": "$.results",
+          "properties": {
+            "title": "$.region",
+            "subtitle": "$.monthly"
+          },
+          "static_template": {
+            "file": "adaptiveCards/compareRegions.json"
+          }
+        }
+      }
+    },
+    {
+      "name": "estimateMonthlyCost",
+      "description": "Monthly cost of up to 25 VM line items under one pricing model, with warnings for anything that couldn't be priced.",
+      "capabilities": {
+        "confirmation": {
+          "type": "AdaptiveCard",
+          "title": "Estimate VM cost",
+          "body": "Look up retail prices for these machines? Nothing is created or changed."
+        }
+      }
+    }
+  ],
+  "runtimes": [
+    {
+      "type": "OpenApi",
+      "auth": {
+        "type": "None"
+      },
+      "spec": {
+        "url": "apiSpecificationFile/openapi.yaml",
+        "progress_style": "ShowUsageWithInput"
+      },
+      "run_for_functions": [
+        "compareRegions",
+        "estimateMonthlyCost"
+      ]
+    }
+  ]
+}
